@@ -17,7 +17,8 @@ and simulates a provider outage.
 Results cover only the sources listed in `data/bank_vendor.csv`. "Potentially
 Affected" means a documented dependency, not a confirmed service failure.
 Extracted providers should be checked against the source page.
-
+Some sources announce that a bank has selected a vendor. This does not
+prove the system is live yet.
 ## Author
 
 Jayasri Senthilkumar
