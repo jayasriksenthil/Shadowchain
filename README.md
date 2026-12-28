@@ -1,32 +1,22 @@
 # ShadowChain
 
-**Intelligent Dependency Mapping and Operational Risk Analysis**
+Maps bank, vendor and cloud-provider dependencies from public disclosures,
+and simulates a provider outage.
 
-## Overview
+## Run
 
-ShadowChain is a risk intelligence framework designed to uncover hidden infrastructure dependencies and potential concentration risks within interconnected financial ecosystems.
+    pip install -r requirements.txt
+    python src/scraper.py      # save source pages with Selenium
+    python src/extract.py      # find providers with Beautiful Soup
+    python src/database.py     # load into SQLite
+    python src/main.py AWS     # simulate an outage
+    python src/excel.py AWS    # create the Excel report
 
-The project combines automated data collection, graph-based analytics, and risk simulation to improve visibility into complex vendor relationships.
+## Limits
 
-## Objectives
-
-- Discover publicly disclosed vendor dependencies.
-- Identify hidden infrastructure concentration risks.
-- Analyze interconnected service relationships.
-- Simulate potential cascading failures.
-
-## Technology Stack
-
-- Python
-- Selenium
-- BeautifulSoup
-- NetworkX
-- SQLite
-- Flask
-
-## Project Status
-
-Currently under active development.
+Results cover only the sources listed in `data/bank_vendor.csv`. "Potentially
+Affected" means a documented dependency, not a confirmed service failure.
+Extracted providers should be checked against the source page.
 
 ## Author
 

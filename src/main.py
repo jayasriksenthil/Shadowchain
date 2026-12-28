@@ -1,47 +1,50 @@
+"""Step 4: build the dependency graph and simulate an outage."""
+import sqlite3
+import sys
 from pathlib import Path
 
 import networkx as nx
 import pandas as pd
-import sqlite3
+
 DATA = Path(__file__).resolve().parent.parent / "data"
+RESULT_COLUMNS = ["failed_provider", "bank", "vendor", "service",
+                  "impact_status", "source_url"]
 
-connection = sqlite3.connect(DATA / "shadowchain.db")
-banks = pd.read_sql("SELECT * FROM bank_vendor", connection)
-providers = pd.read_sql("SELECT * FROM vendor_provider", connection)
-connection.close()
-# Match each bank's service with the provider behind it
-links = banks.merge(
-    providers[["bank", "vendor", "service", "provider"]],
-    on=["bank", "vendor", "service"],
-    how="left",
-).fillna({"provider": "Unknown"})
 
-graph = nx.DiGraph()
+def load_tables():
+    connection = sqlite3.connect(DATA / "shadowchain.db")
+    try:
+        return (pd.read_sql("SELECT * FROM bank_vendor", connection),
+                pd.read_sql("SELECT * FROM vendor_provider", connection))
+    finally:
+        connection.close()
 
-for row in links.itertuples():
-    # One node per deployment, so customers of a vendor don't get mixed up
-    deployment = f"{row.vendor} | {row.bank} | {row.service}"
-    graph.add_node(deployment, vendor=row.vendor)
-    graph.add_edge(row.bank, deployment)
-    graph.add_edge(deployment, row.provider)
 
-for bank in links["bank"].unique():
-    for deployment in graph.successors(bank):
-        vendor = graph.nodes[deployment]["vendor"]
-        for provider in graph.successors(deployment):
-            print(f"{bank} -> {vendor} -> {provider}")
+def build_graph(providers):
+    graph = nx.DiGraph()
+    for row in providers.itertuples():
+        deployment = (row.bank, row.vendor, row.service)
+        graph.add_edge(row.bank, deployment)
+        graph.add_edge(deployment, row.provider, source=row.source_url)
+    return graph
 
-import sys
 
-provider = " ".join(sys.argv[1:]) or "AWS"
+def simulate_outage(failed):
+    graph = build_graph(load_tables()[1])
+    results = []
+    if failed in graph:
+        for deployment in graph.predecessors(failed):
+            bank, vendor, service = deployment
+            results.append([failed, bank, vendor, service,
+                            "Potentially Affected",
+                            graph[deployment][failed]["source"]])
+    return pd.DataFrame(results, columns=RESULT_COLUMNS)
 
-print(f"\nSimulated outage: {provider}")
 
-if provider not in graph:
-    print("No links found for this provider.")
-else:
-    print("Potentially affected services:")
-    # Follow the arrows backwards from the failed provider
-    for deployment in graph.predecessors(provider):
-        vendor, bank, service = deployment.split(" | ")
-        print(f"- {bank}: {service} (via {vendor})")
+if __name__ == "__main__":
+    failed = " ".join(sys.argv[1:]) or "AWS"
+    affected = simulate_outage(failed)
+    print(f"Simulated outage: {failed}")
+    for row in affected.itertuples():
+        print(f"- {row.bank}: {row.service} (via {row.vendor})")
+    print("Potentially affected services:", len(affected))
