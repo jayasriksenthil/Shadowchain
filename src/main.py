@@ -2,12 +2,13 @@ from pathlib import Path
 
 import networkx as nx
 import pandas as pd
-
+import sqlite3
 DATA = Path(__file__).resolve().parent.parent / "data"
 
-banks = pd.read_csv(DATA / "bank_vendor.csv")
-providers = pd.read_csv(DATA / "vendor_provider.csv")
-
+connection = sqlite3.connect(DATA / "shadowchain.db")
+banks = pd.read_sql("SELECT * FROM bank_vendor", connection)
+providers = pd.read_sql("SELECT * FROM vendor_provider", connection)
+connection.close()
 # Match each bank's service with the provider behind it
 links = banks.merge(
     providers[["bank", "vendor", "service", "provider"]],
