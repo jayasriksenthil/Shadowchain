@@ -1,4 +1,3 @@
-"""Step 4: build the dependency graph and simulate an outage."""
 import sqlite3
 import sys
 from pathlib import Path

@@ -2,3 +2,6 @@ bank,service,vendor,year,source_url,confidence
 Bank of Sydney,Digital banking,Infosys Finacle,2025,https://www.infosys.com/newsroom/press-releases/2025/digital-banking-suite-aws-cloud.html,confirmed
 Uniting Financial Services,Digital banking,Infosys Finacle,2025,https://www.infosys.com/newsroom/press-releases/2025/next-gen-finacle-digital-banking-suite.html,confirmed
 Keytrade Bank,Core banking,Infosys Finacle,2023,https://www.infosys.com/newsroom/press-releases/2023/finacle-core-banking-transformation.html,confirmed
+ila Bank,Core banking,Temenos,2026,https://www.temenos.com/press_release/bank-abc-ila-bank-goes-live-with-temenos-core-on-aws-implemented-by-systems-limited/,confirmed
+Diners Club Ecuador,Core banking,Temenos,2023,https://www.temenos.com/press_release/diners-club-launches-ecuadors-first-digital-bank-in-the-cloud-with-temenos/,confirmed
+Charity Bank,Core banking,Temenos,2026,https://www.temenos.com/?p=175198,confirmed
