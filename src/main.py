@@ -29,3 +29,18 @@ for bank in links["bank"].unique():
         vendor = graph.nodes[deployment]["vendor"]
         for provider in graph.successors(deployment):
             print(f"{bank} -> {vendor} -> {provider}")
+
+import sys
+
+provider = " ".join(sys.argv[1:]) or "AWS"
+
+print(f"\nSimulated outage: {provider}")
+
+if provider not in graph:
+    print("No links found for this provider.")
+else:
+    print("Potentially affected services:")
+    # Follow the arrows backwards from the failed provider
+    for deployment in graph.predecessors(provider):
+        vendor, bank, service = deployment.split(" | ")
+        print(f"- {bank}: {service} (via {vendor})")
